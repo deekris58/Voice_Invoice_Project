@@ -1,5 +1,4 @@
 
-let total = 0;
 let invoiceItems = [];
 
 function addItem() {
@@ -7,7 +6,7 @@ function addItem() {
     let quantity = Number(document.getElementById("quantity").value);
     let price = Number(document.getElementById("price").value);
 
-    if (product === "" || quantity <= 0 || price <= 0) {
+    if (product.trim() === "" || quantity <= 0 || price <= 0) {
         alert("Enter valid product details!");
         return;
     }
@@ -20,51 +19,91 @@ function addItem() {
         price: price
     });
 
-    total += amount;
+    let itemList = document.getElementById("itemList");
 
-    let item = document.createElement("li");
-    item.textContent =
-        product + " - " + quantity +
-        " x Rs." + price + " = Rs." + amount;
+    let li = document.createElement("li");
+    li.textContent = `${product} - Qty: ${quantity} - Price: ₹${price} - Amount: ₹${amount}`;
 
-    document.getElementById("items").appendChild(item);
-    document.getElementById("total").textContent = total;
+    itemList.appendChild(li);
+
+    updateTotal();
 
     document.getElementById("product").value = "";
     document.getElementById("quantity").value = "";
     document.getElementById("price").value = "";
 }
 
+function updateTotal() {
+    let total = 0;
+
+    invoiceItems.forEach(item => {
+        total += item.quantity * item.price;
+    });
+
+    document.getElementById("total").textContent =
+        "Total: ₹" + total;
+}
+
 function startVoice() {
     const SpeechRecognition =
-        window.SpeechRecognition || window.webkitSpeechRecognition;
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-        alert("Please use Google Chrome.");
+        alert("Voice input is not supported in this browser.");
         return;
     }
 
-    let recognition = new SpeechRecognition();
-    recognition.lang = "en-IN";
+    const recognition = new SpeechRecognition();
 
-    recognition.onresult = function(event) {
-        document.getElementById("product").value =
-            event.results[0][0].transcript;
+    recognition.lang = "ta-IN";
+    recognition.start();
+
+    recognition.onresult = async function(event) {
+        const tamilText = event.results[0][0].transcript;
+
+        try {
+            const response = await fetch("/translate", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    text: tamilText
+                })
+            });
+
+            const data = await response.json();
+
+            if (data.translation) {
+                document.getElementById("product").value =
+                    data.translation;
+
+                // Quantity and price enter pannitu Add Product click pannu
+                alert("English translation: " + data.translation);
+            } else {
+                alert("Translation failed. Try again.");
+            }
+        } catch (error) {
+            alert("Server error. Please try again.");
+        }
     };
 
-    recognition.start();
+    recognition.onerror = function(event) {
+        alert("Voice error: " + event.error);
+    };
 }
 
 async function generateInvoice() {
     let customer = document.getElementById("customer").value;
 
-    if (customer === "" || invoiceItems.length === 0) {
-        alert("Enter customer and product details!");
+    if (customer.trim() === "" || invoiceItems.length === 0) {
+        alert("Enter customer name and add products!");
         return;
     }
 
     try {
-        let response = await fetch("/download_invoice", {
+        const response = await fetch("/download_invoice", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -76,22 +115,21 @@ async function generateInvoice() {
         });
 
         if (!response.ok) {
-            throw new Error("Invoice generation failed");
+            alert("Invoice generation failed!");
+            return;
         }
 
-        let blob = await response.blob();
-        let url = URL.createObjectURL(blob);
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
 
-        let link = document.createElement("a");
+        const link = document.createElement("a");
         link.href = url;
         link.download = "invoice.pdf";
         link.click();
 
-        URL.revokeObjectURL(url);
-
-        alert("Invoice PDF downloaded successfully!");
+        window.URL.revokeObjectURL(url);
 
     } catch (error) {
-        alert("Error generating invoice. Please try again.");
+        alert("Unable to generate invoice!");
     }
 }

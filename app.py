@@ -9,7 +9,7 @@ from reportlab.platypus import (
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.pagesizes import A4
-
+from deep_translator import GoogleTranslator
 app = Flask(__name__)
 
 @app.route("/")
@@ -23,7 +23,21 @@ def css():
 @app.route("/script.js")
 def js():
     return send_file("script.js")
+@app.route("/translate", methods=["POST"])
+def translate_text():
+    data = request.get_json()
+    tamil_text = data.get("text", "")
 
+    try:
+        english_text = GoogleTranslator(
+            source="ta",
+            target="en"
+        ).translate(tamil_text)
+
+        return jsonify({"translation": english_text})
+
+    except Exception as e:
+        return jsonify({"error": "Translation failed"}), 500
 @app.route("/download_invoice", methods=["POST"])
 def download_invoice():
     data = request.get_json()
