@@ -2,3 +2,4 @@ Flask
 gunicorn
 reportlab
 deep-translator
+requests
