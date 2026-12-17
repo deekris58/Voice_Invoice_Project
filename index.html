@@ -1,0 +1,37 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice to Invoice Generator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Voice to Invoice Generator</h1>
+        <p>Create your invoice easily using voice or typing.</p>
+
+        <h2>Customer Details</h2>
+        <input type="text" id="customer" placeholder="Customer Name">
+
+        <h2>Product Details</h2>
+        <input type="text" id="product" placeholder="Product Name">
+        <input type="number" id="quantity" placeholder="Quantity">
+        <input type="number" id="price" placeholder="Price">
+
+        <button onclick="addItem()">Add Product</button>
+        <button onclick="startVoice()">🎤 Voice Input</button>
+
+        <h2>Invoice Items</h2>
+        <ul id="items"></ul>
+
+        <h2>Total: ₹<span id="total">0</span></h2>
+
+        <button onclick="generateInvoice()">Generate Invoice</button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
