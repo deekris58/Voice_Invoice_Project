@@ -37,8 +37,8 @@ def translate_text():
         return jsonify({"translation": english_text})
 
     except Exception as e:
-    print("Translation Error:", str(e))
-    return jsonify({"error": str(e)}), 500
+        print("Translation Error:", str(e))
+        return jsonify({"error": str(e)}), 500
 @app.route("/download_invoice", methods=["POST"])
 def download_invoice():
     data = request.get_json()
